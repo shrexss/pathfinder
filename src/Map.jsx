@@ -5,7 +5,7 @@ import pietro2 from "./assets/Pietro-2.svg";
 import pietro3 from "./assets/Pietro-3.svg";
 import pietro4 from "./assets/Pietro-4.svg";
 import pietro5 from "./assets/Pietro-5.svg";
-
+ 
 export const FLOORS = {
   0: pietro0,
   1: pietro1,
@@ -14,11 +14,11 @@ export const FLOORS = {
   4: pietro4,
   5: pietro5,
 };
-
+ 
 const DEFAULT_IMAGES = FLOORS;
-
+ 
 const defaultLabel = (n) => (n === 0 ? "Ground floor" : `Floor ${n}`);
-
+ 
 /**
  * Props
  *  - floor:         which floor to show (also keeps in sync if the parent changes it)
@@ -40,18 +40,18 @@ export default function Map({
     [images]
   );
   const descending = useMemo(() => [...floors].reverse(), [floors]);
-
+ 
   // dir = +1 when moving up, -1 when moving down (drives the transition)
   const [state, setState] = useState({ floor, dir: 1 });
   const cardRef = useRef(null);
-
+ 
   // Follow the prop when the parent changes it
   useEffect(() => {
     setState((s) =>
       s.floor === floor ? s : { floor, dir: floor > s.floor ? 1 : -1 }
     );
   }, [floor]);
-
+ 
   const go = useCallback(
     (n) => {
       setState((s) =>
@@ -61,7 +61,7 @@ export default function Map({
     },
     [onFloorChange]
   );
-
+ 
   // ↑ / ↓ switch floors
   useEffect(() => {
     const onKey = (e) => {
@@ -78,7 +78,7 @@ export default function Map({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [floors, state.floor, go]);
-
+ 
   // Subtle 3D tilt that follows the cursor (no re-renders, just CSS vars)
   const onPointerMove = (e) => {
     const card = cardRef.current;
@@ -95,17 +95,17 @@ export default function Map({
     card.style.setProperty("--rx", "0deg");
     card.style.setProperty("--ry", "0deg");
   };
-
+ 
   const current = state.floor;
   const src = images[current];
   const label = labels[current] ?? defaultLabel(current);
   const descIndex = descending.indexOf(current);
   const ascIndex = floors.indexOf(current);
-
+ 
   return (
     <div className="map-root" style={{ "--dir": state.dir }}>
       <style>{CSS}</style>
-
+ 
       <header className="map-header">
         <span className="map-eyebrow">Floor plan</span>
         <h1 className="map-title" key={`t-${current}`}>
@@ -115,7 +115,7 @@ export default function Map({
           Use <kbd>↑</kbd> <kbd>↓</kbd> to switch floors
         </span>
       </header>
-
+ 
       <main
         className="map-stage"
         onPointerMove={onPointerMove}
@@ -135,7 +135,7 @@ export default function Map({
           <p className="map-empty">No image for “{label}”</p>
         )}
       </main>
-
+ 
       <nav className="map-rail" role="group" aria-label="Floors">
         {ascIndex >= 0 && (
           <span
@@ -160,50 +160,63 @@ export default function Map({
     </div>
   );
 }
-
+ 
+/*
+ * Styled after zsp3zamosc.pl ("Elektryk"): light, clean Elementor-style layout,
+ * navy headings, blue primary, amber accent, white cards with soft shadows.
+ * Tweak the palette in the variables below.
+ */
 const CSS = `
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap");
+ 
 .map-root{
   --size:46px; --gap:8px;
   --ar:1704 / 1079;
+ 
+  --navy:#14213d;        /* headings, dark surfaces */
+  --blue:#0a58ca;        /* primary */
+  --blue-dark:#084298;
+  --accent:#f5b301;      /* amber accent (electric yellow) */
+  --text:#3d4757;
+  --muted:#6b7686;
+  --bg:#f3f5f9;
+  --surface:#ffffff;
+  --border:#e3e8ef;
+ 
   position:fixed; inset:0; width:100vw; height:100dvh; overflow:hidden;
   display:flex; flex-direction:column; text-align:left;
-  color:#e6edf7; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:
-    radial-gradient(1200px 600px at 72% -10%, rgba(56,189,248,.18), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(167,139,250,.16), transparent 60%),
-    #070b16;
+  color:var(--text);
+  font-family:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  background:var(--bg);
 }
+/* navy top bar, like the contact strip on the school's site */
 .map-root::before{
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background-image:
-    linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
-  background-size:44px 44px;
-  -webkit-mask-image:radial-gradient(ellipse at center, #000 30%, transparent 75%);
-          mask-image:radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  content:""; position:absolute; left:0; right:0; top:0; height:6px;
+  background:linear-gradient(90deg,var(--navy) 0 70%, var(--accent) 70% 100%);
+  pointer-events:none; z-index:3;
 }
-
-.map-header{ position:relative; padding:28px 32px 0; display:flex; flex-direction:column; gap:6px; }
+ 
+.map-header{ position:relative; padding:34px 32px 0; display:flex; flex-direction:column; gap:6px; }
 .map-eyebrow{
   display:flex; align-items:center; gap:10px;
-  font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:#7dd3fc;
+  font-size:13px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--blue);
 }
 .map-eyebrow::before{
-  content:""; width:22px; height:2px; border-radius:2px;
-  background:linear-gradient(90deg,#38bdf8,#a78bfa);
+  content:""; width:26px; height:4px; border-radius:2px;
+  background:var(--accent);
 }
 .map-title{
-  margin:0; font-size:clamp(28px,4.2vw,46px); line-height:1.05; font-weight:750; letter-spacing:-.02em;
-  background:linear-gradient(180deg,#fff,#9fb4d0); -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin:0; font-size:clamp(28px,4.2vw,46px); line-height:1.1; font-weight:900; letter-spacing:-.01em;
+  color:var(--navy);
   animation:map-title-in .5s cubic-bezier(.2,.8,.2,1) both;
 }
-.map-hint{ font-size:13px; color:#8a9bb4; }
+.map-hint{ font-size:14px; color:var(--muted); }
 .map-hint kbd{
   display:inline-block; min-width:20px; padding:1px 6px; text-align:center;
-  font:inherit; font-size:12px; color:#cbd5e1;
-  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:6px;
+  font:inherit; font-size:12px; font-weight:500; color:var(--navy);
+  background:var(--surface); border:1px solid var(--border); border-bottom-width:2px; border-radius:4px;
 }
-
+ 
 .map-stage{
   position:relative; flex:1; min-height:0;
   container-type:size;              /* lets the card fit itself to the free space */
@@ -216,10 +229,14 @@ const CSS = `
   width:min(100cqw, calc(100cqh * var(--ar)));   /* largest size that fits, never overflows */
   aspect-ratio:var(--ar);
   padding:clamp(16px, 2.5vw, 40px);              /* padding around the image */
-  overflow:hidden; border-radius:18px;
-  background:#0f172a;
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:0 40px 80px -30px rgba(0,0,0,.7), 0 0 90px rgba(56,189,248,.14);
+  overflow:hidden; border-radius:8px;
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--navy);                                 /* dark "blueprint" bg so white lines are visible */
+  border:1px solid var(--navy);
+  border-top:4px solid var(--accent);
+  box-shadow:0 12px 32px -12px rgba(20,33,61,.45), 0 2px 6px rgba(20,33,61,.15);
   transform:perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
   transition:transform .25s ease-out;
   will-change:transform;
@@ -230,34 +247,34 @@ const CSS = `
   animation:map-img-in .55s cubic-bezier(.2,.8,.2,1) both;
   user-select:none;
 }
-.map-empty{ color:#8a9bb4; }
-
+.map-empty{ color:var(--muted); }
+ 
 .map-rail{
   position:absolute; z-index:2; right:28px; top:50%; transform:translateY(-50%);
   display:flex; flex-direction:column; gap:var(--gap); padding:8px;
   border-radius:calc(var(--size)/2 + 8px);
-  background:rgba(15,23,42,.6);
-  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-  border:1px solid rgba(255,255,255,.1);
-  box-shadow:0 20px 50px -20px rgba(0,0,0,.7);
+  background:var(--surface);
+  border:1px solid var(--border);
+  box-shadow:0 10px 28px -10px rgba(20,33,61,.22);
 }
 .map-pill{
   position:absolute; left:8px; top:8px; width:var(--size); height:var(--size); border-radius:50%;
-  background:linear-gradient(135deg,#38bdf8,#a78bfa);
-  box-shadow:0 0 24px rgba(56,189,248,.55);
+  background:var(--blue);
+  box-shadow:0 4px 12px rgba(10,88,202,.4), inset 0 0 0 3px var(--accent);
   transform:translateY(calc(var(--d) * (var(--size) + var(--gap))));
   transition:transform .45s cubic-bezier(.3,1.3,.5,1);
 }
 .map-btn{
   position:relative; z-index:1; width:var(--size); height:var(--size);
   border:0; border-radius:50%; background:transparent; cursor:pointer;
-  color:#9fb0c8; font:600 15px/1 inherit; font-family:inherit;
+  color:var(--navy); font:700 15px/1 inherit; font-family:inherit;
   transition:color .2s, background .2s;
 }
-.map-btn:hover{ color:#fff; background:rgba(255,255,255,.08); }
-.map-btn[aria-pressed="true"]{ color:#04101f; background:transparent; }
-.map-btn:focus-visible{ outline:2px solid #7dd3fc; outline-offset:2px; }
-
+.map-btn:hover{ background:rgba(10,88,202,.08); color:var(--blue-dark); }
+.map-btn[aria-pressed="true"]{ color:#fff; background:transparent; }
+.map-btn[aria-pressed="true"]:hover{ color:#fff; }
+.map-btn:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+ 
 @keyframes map-img-in{
   from{ opacity:0; filter:blur(8px); transform:translateY(calc(var(--dir,1) * 28px)) scale(.985); }
   to{ opacity:1; filter:blur(0); transform:none; }
@@ -266,9 +283,9 @@ const CSS = `
   from{ opacity:0; transform:translateY(calc(var(--dir,1) * 14px)); }
   to{ opacity:1; transform:none; }
 }
-
+ 
 @media (max-width:640px){
-  .map-header{ padding:20px 20px 0; }
+  .map-header{ padding:26px 20px 0; }
   .map-stage{ padding:12px 16px 96px; }
   .map-img{ max-height:calc(100vh - 270px); }
   .map-rail{
@@ -284,3 +301,4 @@ const CSS = `
   .map-pill{ transition:none; }
 }
 `;
+ 
